@@ -121,6 +121,7 @@ pkill -f "Zenn Seed Studio"; lsof -ti :5555 | xargs kill 2>/dev/null
 ### AIドラフト生成（/draft-article）について
 
 - [Claude Code](https://code.claude.com/docs) がインストール済みで、`/draft-article` スキル（カスタムスラッシュコマンド）が `~/.claude` またはデータフォルダ内に定義されている必要があります
+- `draft-artcle` が参照するseedの作成にもスキル（カスタムスラッシュコマンド）が必要です。skillsディレクトリに配置してあるので、使用してみて自身の書きやすいフォーマットに調整してみてください。
 - アプリは裏で `claude -p "/draft-article <seedパス>"` をデータフォルダを作業ディレクトリとして実行します
 - `claude` が標準的な場所（`~/.claude/local`、`/opt/homebrew/bin` 等）に無い場合は、環境変数 `CLAUDE_BIN` でフルパスを指定してください
 - 生成には数分かかることがあります。完了するとドラフト一覧が自動更新されます
