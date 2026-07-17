@@ -1,0 +1,13 @@
+{
+  "tasks": {
+    "dev": "deno run --allow-read --allow-write --allow-net --allow-env --allow-run main.ts",
+    "desktop": "deno desktop --allow-read --allow-write --allow-net --allow-env --allow-run main.ts",
+    "build": "deno desktop --allow-read --allow-write --allow-net --allow-env --allow-run --output 'Zenn Seed Studio.app' main.ts"
+  },
+  "desktop": {
+    "app": {
+      "name": "Zenn Seed Studio",
+      "identifier": "dev.zenn.seedstudio"
+    }
+  }
+}

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Zenn Seed Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.umd.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#0f1117;color:#e8eaf0;font-family:'Zen Kaku Gothic New',sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:#3ea8ff;text-decoration:none}a:hover{text-decoration:underline}
+button{font-family:inherit}
+textarea:focus{outline:none}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3040;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.97) translateY(10px)}to{opacity:1;transform:none}}
+#app{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{flex:none;display:flex;align-items:center;gap:24px;padding:0 28px;height:58px;border-bottom:1px solid #1e2330;background:rgba(15,17,23,.9)}
+.brand{font-weight:700;font-size:15.5px;letter-spacing:.02em}
+nav{display:flex;gap:6px;background:#171a22;border:1px solid #232938;border-radius:10px;padding:4px}
+nav button{padding:7px 18px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-weight:700;background:transparent;color:#8d97ac}
+nav button.on{background:#3ea8ff;color:#0b1420}
+nav button .n{margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:400;opacity:.75}
+.vault{margin-left:auto;font-size:11.5px;color:#525a6e;font-family:'JetBrains Mono',monospace;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mono{font-family:'JetBrains Mono',monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:18px}
+.card{background:#161a23;border:1px solid #242a38;border-radius:14px;padding:20px 20px 16px;cursor:pointer;display:flex;flex-direction:column;animation:fadeUp .4s ease both;transition:transform .2s ease,border-color .2s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-3px);border-color:rgba(62,168,255,.55);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.card .hov{max-height:0;opacity:0;overflow:hidden;transition:max-height .4s ease,opacity .25s ease,margin .3s ease;margin-top:0}
+.card:hover .hov{max-height:300px;opacity:1;margin-top:14px}
+.chip{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
+.tag{font-size:10.5px;color:#7f9bc4;background:rgba(62,168,255,.08);border:1px solid rgba(62,168,255,.18);padding:2px 9px;border-radius:20px;font-family:'JetBrains Mono',monospace}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ba{flex:none;font-size:9px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:4px;margin-top:2px}
+.znc{font-size:15.5px;line-height:1.9;color:#24292f;overflow-wrap:break-word}
+.znc h1{font-size:1.6em;border-bottom:1px solid #d6dde4;padding-bottom:.3em;margin:1.8em 0 .6em;line-height:1.5}
+.znc h2{font-size:1.4em;border-bottom:1px solid #d6dde4;padding-bottom:.3em;margin:2.2em 0 .6em;line-height:1.5}
+.znc h3{font-size:1.15em;margin:1.8em 0 .5em}
+.znc p{margin:1.2em 0}
+.znc ul,.znc ol{margin:1em 0;padding-left:1.6em}
+.znc li{margin:.45em 0}
+.znc code{background:#f1f2f3;padding:.2em .4em;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+.znc pre{background:#1a2638;border-radius:8px;padding:1.1em 1.2em;overflow-x:auto;margin:1.3em 0}
+.znc pre code{background:transparent;color:#cdd9e5;padding:0;font-size:13.5px;line-height:1.7}
+.znc blockquote{border-left:3px solid #c8cdd3;color:#65717b;margin:1.2em 0;padding:0 0 0 1em}
+.znc hr{border:none;border-top:1px solid #d6dde4;margin:2em 0}
+.znc table{border-collapse:collapse;margin:1.2em 0}
+.znc th,.znc td{border:1px solid #d6dde4;padding:.5em .9em;font-size:.92em}
+.znc a{color:#0f83fd}
+.zdark{font-size:14px;line-height:1.95;color:#c3cad8}
+.zdark ul,.zdark ol{margin:.3em 0;padding-left:1.4em}
+.zdark li{margin:.5em 0}
+.zdark p{margin:.5em 0}
+.zdark code{background:rgba(62,168,255,.12);color:#8ec7ff;padding:.15em .4em;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+.zdark pre{background:#0d1017;border:1px solid #232938;border-radius:8px;padding:1em;overflow-x:auto}
+.zdark pre code{background:transparent;color:#c3cad8}
+.zdark strong{color:#eef2f8;font-weight:700}
+.zdark a{color:#5eb5ff}
+.toolbar{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid #1e2330;background:#12141b}
+.fchip{font-size:10.5px;font-weight:700;font-family:'JetBrains Mono',monospace;padding:4px 9px;border-radius:6px}
+.sep{width:1px;height:20px;background:#242a38;margin:0 4px}
+.btn-p{padding:6px 14px;border-radius:8px;border:1px solid rgba(62,168,255,.4);background:rgba(62,168,255,.12);color:#7cc0ff;font-size:11.5px;font-weight:700;cursor:pointer}
+.btn-g{padding:6px 14px;border-radius:8px;border:1px solid #2b3242;background:transparent;color:#8d97ac;font-size:11.5px;cursor:pointer}
+select{background:#1b202c;border:1px solid #262c3b;color:#c3cad8;font-family:'JetBrains Mono',monospace;font-size:11px;padding:5px 8px;border-radius:8px}
+#editor{flex:1;min-width:0;border:none;resize:none;background:#0d0f15;color:#d6dce8;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.85;padding:26px 28px;border-right:1px solid #1e2330}
+#modalWrap{position:fixed;inset:0;background:rgba(5,7,11,.72);backdrop-filter:blur(7px);z-index:100;display:flex;align-items:center;justify-content:center;padding:30px}
+.modal{width:900px;max-width:100%;max-height:88vh;overflow-y:auto;background:#141721;border:1px solid #262c3b;border-radius:18px;animation:popIn .28s ease both;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.mbox{border:1px solid #232938;border-radius:12px;padding:16px 22px;background:#161a23}
+.mlabel{font-size:11px;font-weight:700;letter-spacing:.08em;color:#9aa5bb;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="brand">Seed &amp; Draft Studio</span>
+    <nav>
+      <button id="tabSeeds" class="on">🌱 Seeds<span class="n" id="seedN">0</span></button>
+      <button id="tabDrafts">📝 Drafts<span class="n" id="draftN">0</span></button>
+    </nav>
+    <span class="vault" id="vaultPath"></span>
+  </header>
+  <div id="viewSeeds" style="flex:1;overflow-y:auto;padding:28px 32px 48px">
+    <div style="display:flex;align-items:baseline;gap:14px;margin:0 0 20px">
+      <h1 style="margin:0;font-size:19px;font-weight:700">記事のタネ</h1>
+      <span style="font-size:12px;color:#6b7488">ホバーで要点、クリックで詳細</span>
+      <select id="sortSel" style="margin-left:auto">
+        <option>新しい順</option><option>記事化しやすい順</option><option>検証あり優先</option>
+      </select>
+    </div>
+    <div class="grid" id="seedGrid"></div>
+    <div id="seedPager" style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:26px"></div>
+  </div>
+  <div id="viewDrafts" style="flex:1;display:none;flex-direction:column;overflow:hidden">
+    <div class="toolbar">
+      <button class="btn-g" id="treeToggle" title="ファイルツリーを開閉">🌲 ツリー</button>
+      <span class="mono" id="curFile" style="font-size:11px;color:#8d97ac;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <div class="sep"></div>
+      <span id="fmChecks" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+      <div class="sep"></div>
+      <span class="fchip" id="voiceChip"></span>
+      <span class="mono" style="font-size:10.5px;color:#6b7488" id="charChip"></span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        <span style="font-size:10.5px;color:#4ecf8d" id="savedLabel"></span>
+        <button class="btn-p" id="saveBtn">💾 ファイルに保存 (⌘S)</button>
+        <button class="btn-g" id="copyBtn">コピー</button>
+        <button class="btn-g" id="reloadBtn">再読込</button>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;overflow:hidden">
+      <div id="draftTree" style="width:240px;flex-shrink:0;overflow-y:auto;background:#12151f;border-right:1px solid #232a3a;padding:12px 8px;font-size:12.5px;line-height:1.5"></div>
+      <textarea id="editor" spellcheck="false"></textarea>
+      <div style="flex:1;min-width:0;overflow-y:auto;background:#edf2f7">
+        <div style="max-width:760px;margin:28px auto 60px;padding:0 20px">
+          <div style="background:#fff;border-radius:14px;padding:40px 44px;box-shadow:0 2px 8px rgba(20,30,60,.06)">
+            <div style="text-align:center;border-bottom:1px solid #edf1f5;padding-bottom:26px;margin-bottom:6px">
+              <div style="font-size:54px;line-height:1" id="pvEmoji"></div>
+              <h1 style="font-size:25px;line-height:1.5;margin:16px 0 0;color:#1c2430;font-weight:700" id="pvTitle"></h1>
+              <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px" id="pvMeta"></div>
+            </div>
+            <div class="znc" id="pvBody"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="modalWrap" style="display:none"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md = s => { try { return marked.parse(s || '', { breaks: true }); } catch (e) { return esc(s); } };
+
+let seeds = [], drafts = [], curDraft = 0, dirty = false;
+
+function fm(text) {
+  const m = (text || '').match(/^---\n([\s\S]*?)\n---\n?/);
+  if (!m) return { meta: {}, body: text || '' };
+  const meta = {};
+  m[1].split('\n').forEach(l => {
+    const i = l.indexOf(':'); if (i < 0) return;
+    const k = l.slice(0, i).trim(); let v = l.slice(i + 1).trim();
+    if (v.startsWith('[')) meta[k] = v.slice(1, -1).split(',').map(s => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+    else meta[k] = v.replace(/^"|"$/g, '');
+  });
+  return { meta, body: text.slice(m[0].length) };
+}
+
+function parseSeed(file, text) {
+  const { meta, body } = fm(text);
+  const sections = {};
+  body.split(/\n(?=## )/).forEach(ch => {
+    const mm = ch.match(/^## ([^\n]+)\n?([\s\S]*)/);
+    if (mm) sections[mm[1].replace(/（.*$/, '').trim()] = mm[2].trim();
+  });
+  const todo = (text.match(/TODO/g) || []).length;
+  const ver = sections['検証したこと・結果'] || '';
+  const firstLine = (ver.split('\n').find(x => x.trim()) || '');
+  const hasVerify = !!ver && !/TODO/.test(firstLine);
+  const bullet = k => {
+    const l = (sections[k] || '').split('\n').find(x => x.trim().startsWith('-'));
+    return l ? l.replace(/^\s*-\s*/, '').replace(/\*\*/g, '').replace(/`/g, '') : '';
+  };
+  return {
+    file, title: meta.title || file, date: String(meta.date || ''), project: meta.project || '',
+    tags: Array.isArray(meta.tags) ? meta.tags : [],
+    related: (Array.isArray(meta.related) ? meta.related : []).map(s => String(s).replace(/[\[\]"]/g, '')),
+    summary: bullet('一言でいうと'), before: bullet('Before理解'), after: bullet('腹落ちの決め手'),
+    todo, hasVerify, sections
+  };
+}
+
+const chipsFor = s => {
+  const c = [];
+  if (s.hasVerify) c.push(['✓ 検証あり', 'rgba(78,207,141,.14)', '#4ecf8d']);
+  c.push(s.todo > 0 ? ['TODO ' + s.todo, 'rgba(226,163,54,.14)', '#e2a336'] : ['TODOなし', 'rgba(78,207,141,.14)', '#4ecf8d']);
+  if (s.related.length) c.push(['⛓ 関連 ' + s.related.length, 'rgba(62,168,255,.12)', '#7cc0ff']);
+  return c.map(([l, bg, co]) => `<span class="chip" style="background:${bg};color:${co}">${esc(l)}</span>`).join('');
+};
+
+const SEEDS_PER_PAGE = 18;
+let seedPage = 0;
+
+function renderPager(total) {
+  const pages = Math.max(1, Math.ceil(total / SEEDS_PER_PAGE));
+  if (seedPage >= pages) seedPage = pages - 1;
+  const btn = (label, page, opts = {}) => {
+    const dis = opts.disabled ? 'opacity:.35;cursor:default;' : 'cursor:pointer;';
+    const on = opts.current ? 'background:#3ea8ff;color:#fff;font-weight:700;' : 'background:#1c212d;color:#8d97ac;';
+    return `<button data-page="${page}" ${opts.disabled ? 'disabled' : ''} style="border:none;border-radius:8px;min-width:32px;height:32px;padding:0 10px;font-size:12px;${on}${dis}">${label}</button>`;
+  };
+  let html = '';
+  if (pages > 1) {
+    html += btn('←', seedPage - 1, { disabled: seedPage === 0 });
+    for (let i = 0; i < pages; i++) {
+      // Show: first, last, current±2. Collapse gaps to "…"
+      if (i === 0 || i === pages - 1 || Math.abs(i - seedPage) <= 2) {
+        html += btn(String(i + 1), i, { current: i === seedPage });
+      } else if (i === 1 || i === pages - 2 || Math.abs(i - seedPage) === 3) {
+        html += '<span style="color:#4a5468;font-size:12px;padding:0 2px">…</span>';
+      }
+    }
+    html += btn('→', seedPage + 1, { disabled: seedPage === pages - 1 });
+  }
+  $('seedPager').innerHTML = html;
+  $('seedPager').querySelectorAll('button[data-page]').forEach(b => {
+    b.onclick = () => {
+      seedPage = +b.dataset.page;
+      renderSeeds();
+      $('viewSeeds').scrollTop = 0;
+    };
+  });
+}
+
+function renderSeeds() {
+  const sort = $('sortSel').value;
+  const list = [...seeds];
+  if (sort === '記事化しやすい順') list.sort((a, b) => (a.todo - b.todo) || (b.hasVerify - a.hasVerify) || b.date.localeCompare(a.date));
+  else if (sort === '検証あり優先') list.sort((a, b) => (b.hasVerify - a.hasVerify) || (a.todo - b.todo) || b.date.localeCompare(a.date));
+  else list.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  renderPager(list.length);
+  const pageList = list.slice(seedPage * SEEDS_PER_PAGE, (seedPage + 1) * SEEDS_PER_PAGE);
+  $('seedGrid').innerHTML = pageList.map(s => `
+    <div class="card" data-file="${esc(s.file)}">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="mono" style="font-size:10.5px;color:#616b82">${esc(s.date)}</span>${chipsFor(s)}
+      </div>
+      <h2 style="margin:10px 0 0;font-size:15.5px;line-height:1.55;font-weight:700;color:#eef1f7">${esc(s.title)}</h2>
+      <div style="margin-top:8px;font-size:11px;color:#6b7488">${esc(s.project)}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      <button class="mkdraft" data-file="${esc(s.file)}" style="margin-top:10px;border:1px solid rgba(62,168,255,.35);background:rgba(62,168,255,.1);color:#7cc0ff;border-radius:8px;padding:5px 12px;font-size:11px;cursor:pointer">📝 ドラフト作成</button>
+      <div class="hov"><div style="border-top:1px dashed #2a3143;padding-top:13px">
+        <div class="clamp3" style="font-size:12.5px;line-height:1.75;color:#b9c2d4">${esc(s.summary)}</div>
+        <div style="margin-top:12px;display:grid;gap:6px">
+          <div style="display:flex;gap:8px;align-items:flex-start"><span class="ba" style="color:#e2a336;background:rgba(226,163,54,.12)">BEFORE</span><span class="clamp2" style="font-size:11.5px;line-height:1.6;color:#8d97ac">${esc(s.before || '（記載なし）')}</span></div>
+          <div style="display:flex;gap:8px;align-items:flex-start"><span class="ba" style="color:#4ecf8d;background:rgba(78,207,141,.12)">腹落ち</span><span class="clamp2" style="font-size:11.5px;line-height:1.6;color:#8d97ac">${esc(s.after || '（記載なし）')}</span></div>
+        </div>
+        <div style="margin-top:12px;font-size:10.5px;color:#3ea8ff;font-weight:700">クリックで詳細 →</div>
+      </div></div>
+    </div>`).join('');
+  document.querySelectorAll('.card').forEach(el => el.onclick = () => openModal(el.dataset.file));
+  document.querySelectorAll('.mkdraft').forEach(b => b.onclick = e => { e.stopPropagation(); draftArticle(b.dataset.file); });
+}
+
+function openModal(file) {
+  const s = seeds.find(x => x.file === file);
+  if (!s) return;
+  const S = s.sections;
+  const order = ['ぶつけた疑問・反論', 'もらった助言の要点', 'トレードオフ', '検証したこと・結果', 'つまずき・失敗', '環境・バージョン', '参照リンク'];
+  $('modalWrap').innerHTML = `
+    <div class="modal">
+      <div style="height:4px;border-radius:18px 18px 0 0;background:linear-gradient(90deg,#3ea8ff,#4ecf8d)"></div>
+      <div style="padding:30px 36px 10px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="mono" style="font-size:11px;color:#616b82">${esc(s.date)}</span>${chipsFor(s)}
+          <button id="mDraft" style="margin-left:auto;border:1px solid rgba(62,168,255,.35);background:rgba(62,168,255,.12);color:#7cc0ff;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">📝 このタネからドラフト作成</button>
+          <button id="mClose" style="border:none;background:#1c212d;color:#8d97ac;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px">✕</button>
+        </div>
+        <h2 style="margin:14px 0 0;font-size:21px;line-height:1.6;font-weight:700;color:#f0f3f9">${esc(s.title)}</h2>
+        <div style="margin-top:8px;font-size:12px;color:#6b7488">${esc(s.project)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+      </div>
+      <div style="padding:20px 36px 36px;display:flex;flex-direction:column;gap:22px">
+        <div style="background:rgba(62,168,255,.07);border:1px solid rgba(62,168,255,.2);border-radius:12px;padding:18px 22px">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;color:#3ea8ff;margin-bottom:8px">一言でいうと</div>
+          <div class="zdark">${md(S['一言でいうと'] || '—')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 34px 1fr;align-items:stretch">
+          <div style="background:rgba(226,163,54,.06);border:1px solid rgba(226,163,54,.22);border-radius:12px;padding:16px 20px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.12em;color:#e2a336;margin-bottom:8px">BEFORE 理解</div>
+            <div class="zdark">${md(S['Before理解'] || '—')}</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;color:#3f4759;font-size:16px">→</div>
+          <div style="background:rgba(78,207,141,.06);border:1px solid rgba(78,207,141,.22);border-radius:12px;padding:16px 20px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:.12em;color:#4ecf8d;margin-bottom:8px">腹落ちの決め手</div>
+            <div class="zdark">${md(S['腹落ちの決め手'] || '—')}</div>
+          </div>
+        </div>
+        ${order.filter(k => S[k]).map(k => `<div class="mbox"><div class="mlabel">${esc(k)}</div><div class="zdark">${md(S[k])}</div></div>`).join('')}
+        ${s.related.length ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11px;color:#6b7488;font-weight:700">関連するタネ:</span>
+          ${s.related.map(r => `<button class="btn-p mono rel" data-r="${esc(r)}" style="border-radius:20px;font-size:11.5px">${esc(r.replace(/^\d{4}-\d{2}-\d{2}-/, ''))}</button>`).join('')}
+        </div>` : ''}
+      </div>
+    </div>`;
+  $('modalWrap').style.display = 'flex';
+  $('mClose').onclick = closeModal;
+  $('mDraft').onclick = () => draftArticle(s.file);
+  document.querySelectorAll('.rel').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const t = seeds.find(x => x.file.indexOf(b.dataset.r) === 0);
+    if (t) openModal(t.file);
+  });
+  $('modalWrap').onclick = e => { if (e.target === $('modalWrap')) closeModal(); };
+}
+const closeModal = () => { $('modalWrap').style.display = 'none'; $('modalWrap').innerHTML = ''; };
+
+function renderPreview() {
+  const text = $('editor').value;
+  const { meta, body } = fm(text);
+  const clean = body.replace(/<!--[\s\S]*?-->/g, '');
+  $('pvEmoji').textContent = meta.emoji || '📝';
+  $('pvTitle').textContent = meta.title || '（タイトル未設定）';
+  $('pvMeta').innerHTML =
+    `<span style="font-size:11px;font-weight:700;color:#0f83fd;background:#e7f2ff;padding:4px 11px;border-radius:20px">${esc(meta.type || 'tech')}</span>` +
+    (Array.isArray(meta.topics) ? meta.topics : []).map(t => `<span class="mono" style="font-size:11px;color:#5c6a7c;background:#f1f4f8;padding:4px 11px;border-radius:20px">${esc(t)}</span>`).join('');
+  $('pvBody').innerHTML = md(clean);
+  const voice = (text.match(/YOUR_VOICE/g) || []).length;
+  $('voiceChip').textContent = 'YOUR_VOICE 残り ' + voice;
+  $('voiceChip').style.background = voice > 0 ? 'rgba(226,163,54,.14)' : 'rgba(78,207,141,.13)';
+  $('voiceChip').style.color = voice > 0 ? '#e2a336' : '#4ecf8d';
+  $('charChip').textContent = '本文 ' + clean.replace(/\s/g, '').length.toLocaleString('ja-JP') + ' 字';
+  const ck = (label, ok) => `<span class="fchip" style="background:${ok ? 'rgba(78,207,141,.13)' : 'rgba(235,87,87,.13)'};color:${ok ? '#4ecf8d' : '#eb5757'}">${ok ? '✓' : '✗'} ${esc(label)}</span>`;
+  $('fmChecks').innerHTML =
+    ck('title', !!meta.title) + ck('emoji', !!meta.emoji) +
+    ck('type:' + (meta.type || '—'), meta.type === 'tech' || meta.type === 'idea') +
+    ck('topics', Array.isArray(meta.topics) && meta.topics.length > 0) +
+    ck('published:' + (meta.published ?? '—'), meta.published === 'true' || meta.published === 'false');
+}
+
+function loadDraft(i) {
+  curDraft = i; dirty = false;
+  $('editor').value = drafts[i]?.content ?? '';
+  $('curFile').textContent = drafts[i]?.file ?? '';
+  $('savedLabel').textContent = '';
+  renderPreview();
+  renderTree();
+}
+
+// --- draft file tree --------------------------------------------------------
+let treeOpen = true;
+const collapsedDirs = {};
+
+function renderTree() {
+  const box = $('draftTree');
+  if (!drafts.length) { box.innerHTML = '<div style="color:#4a5468;padding:8px">ドラフトなし</div>'; return; }
+  const root = { dirs: {}, files: [] };
+  drafts.forEach((d, i) => {
+    const parts = d.file.split('/');
+    let node = root;
+    for (let j = 0; j < parts.length - 1; j++) {
+      node.dirs[parts[j]] = node.dirs[parts[j]] || { dirs: {}, files: [] };
+      node = node.dirs[parts[j]];
+    }
+    node.files.push({ name: parts[parts.length - 1], idx: i });
+  });
+  function renderNode(node, path, depth) {
+    let h = '';
+    Object.keys(node.dirs).sort().forEach(name => {
+      const p = path ? path + '/' + name : name;
+      const closed = collapsedDirs[p];
+      h += `<div class="tdir" data-dir="${esc(p)}" style="padding:4px 6px 4px ${8 + depth * 14}px;cursor:pointer;color:#8d97ac;font-weight:700;border-radius:6px">${closed ? '▸' : '▾'} 📁 ${esc(name)}</div>`;
+      if (!closed) h += renderNode(node.dirs[name], p, depth + 1);
+    });
+    node.files.sort((a, b) => b.name.localeCompare(a.name)).forEach(f => {
+      const on = f.idx === curDraft;
+      h += `<div class="tfile" data-idx="${f.idx}" title="${esc(f.name)}" style="padding:4px 6px 4px ${8 + depth * 14}px;cursor:pointer;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${on ? 'background:rgba(62,168,255,.15);color:#7cc0ff;font-weight:700' : 'color:#b9c2d4'}">📄 ${esc(f.name.replace(/\.md$/, ''))}</div>`;
+    });
+    return h;
+  }
+  box.innerHTML = renderNode(root, '', 0);
+  box.querySelectorAll('.tdir').forEach(el => el.onclick = () => { collapsedDirs[el.dataset.dir] = !collapsedDirs[el.dataset.dir]; renderTree(); });
+  box.querySelectorAll('.tfile').forEach(el => el.onclick = () => {
+    const i = +el.dataset.idx;
+    if (i === curDraft) return;
+    if (dirty && !confirm('未保存の変更があります。切り替えますか？')) return;
+    loadDraft(i);
+  });
+}
+
+// --- draft generation via claude CLI ----------------------------------------
+let generating = false;
+
+function toast(msg, ok, sticky) {
+  let t = $('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99;max-width:80vw;padding:11px 22px;border-radius:10px;font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,.45);background:' +
+    (ok === false ? '#3a1d1d' : ok ? '#173226' : '#1c2438') + ';color:' + (ok === false ? '#ff9d9d' : ok ? '#4ecf8d' : '#9fc3ff');
+  clearTimeout(t._h);
+  if (!sticky) t._h = setTimeout(() => t.remove(), ok === false ? 12000 : 5000);
+}
+
+async function draftArticle(file) {
+  if (generating) { toast('ドラフト生成が実行中です。完了を待ってください。', false); return; }
+  if (!confirm(`「${file}」からドラフトを作成しますか？\n（claude CLI の /draft-article を実行します。数分かかることがあります）`)) return;
+  generating = true;
+  toast('🤖 ドラフト生成中… 数分かかることがあります', null, true);
+  try {
+    const r = await fetch('/api/draft-article', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ file })
+    }).then(r => r.json());
+    if (r.ok) {
+      toast('✅ ドラフトを作成しました', true);
+      closeModal();
+      await load();
+      setTab('drafts');
+    } else {
+      toast('❌ 生成失敗: ' + (r.error || r.stderr || r.output || ('exit code ' + r.code)), false);
+      console.error('[draft-article]', r);
+    }
+  } catch (e) {
+    toast('❌ 通信エラー: ' + e, false);
+  } finally { generating = false; }
+}
+
+async function saveDraft() {
+  const d = drafts[curDraft];
+  if (!d) return;
+  d.content = $('editor').value;
+  const r = await fetch('/api/save', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ kind: 'draft', file: d.file, content: d.content })
+  }).then(r => r.json()).catch(() => ({ ok: false }));
+  $('savedLabel').textContent = r.ok ? '● 保存しました ' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '保存失敗';
+  $('savedLabel').style.color = r.ok ? '#4ecf8d' : '#eb5757';
+  dirty = !r.ok;
+}
+
+async function load() {
+  const data = await fetch('/api/data').then(r => r.json());
+  $('vaultPath').textContent = data.vault + (data.startedAt ? '  [起動: ' + data.startedAt + ']' : '  [旧ビルド稼働中!]');
+  if (data.errors && data.errors.length) {
+    $('vaultPath').textContent = '⚠ ' + data.errors.join(' / ');
+    $('vaultPath').style.color = '#eb5757';
+    $('vaultPath').title = data.errors.join('\n');
+  } else {
+    $('vaultPath').style.color = '';
+  }
+  seeds = data.seeds.map(s => parseSeed(s.file, s.content));
+  drafts = data.drafts;
+  $('seedN').textContent = seeds.length;
+  $('draftN').textContent = drafts.length;
+  renderSeeds();
+  loadDraft(0);
+  // Debug: on failure (errors or nothing loaded), show full diagnostics in the seeds view
+  if ((data.errors && data.errors.length) || (seeds.length === 0 && drafts.length === 0)) {
+    const dbg = await fetch('/api/debug').then(r => r.json()).catch(e => ({ debugFetchError: String(e) }));
+    console.log('[debug]', dbg);
+    $('seedGrid').innerHTML =
+      '<pre style="grid-column:1/-1;background:#181d29;color:#c7d0e0;padding:16px;border-radius:8px;' +
+      'font-size:11.5px;line-height:1.7;overflow:auto;white-space:pre-wrap">🔍 診断情報（seed/draftが読み込めていません）\n\n' +
+      esc(JSON.stringify(dbg, null, 2)) + '</pre>';
+  }
+}
+
+function setTab(t) {
+  $('viewSeeds').style.display = t === 'seeds' ? 'block' : 'none';
+  $('viewDrafts').style.display = t === 'drafts' ? 'flex' : 'none';
+  $('tabSeeds').classList.toggle('on', t === 'seeds');
+  $('tabDrafts').classList.toggle('on', t === 'drafts');
+}
+$('tabSeeds').onclick = () => setTab('seeds');
+$('tabDrafts').onclick = () => setTab('drafts');
+$('sortSel').onchange = () => { seedPage = 0; renderSeeds(); };
+$('treeToggle').onclick = () => {
+  treeOpen = !treeOpen;
+  $('draftTree').style.display = treeOpen ? 'block' : 'none';
+  $('treeToggle').style.opacity = treeOpen ? '1' : '.55';
+};
+$('editor').addEventListener('input', () => { dirty = true; $('savedLabel').textContent = '未保存の変更'; $('savedLabel').style.color = '#e2a336'; renderPreview(); });
+$('saveBtn').onclick = saveDraft;
+$('copyBtn').onclick = () => navigator.clipboard.writeText($('editor').value);
+$('reloadBtn').onclick = () => { if (!dirty || confirm('未保存の変更を破棄して再読込しますか？')) load(); };
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveDraft(); }
+  if (e.key === 'Escape') closeModal();
+});
+load();
+</script>
+</body>
+</html>
