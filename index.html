@@ -27,9 +27,9 @@ nav button .n{margin-left:8px;font-family:'JetBrains Mono',monospace;font-size:1
 .mono{font-family:'JetBrains Mono',monospace}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:18px}
 .card{background:#161a23;border:1px solid #242a38;border-radius:14px;padding:20px 20px 16px;cursor:pointer;display:flex;flex-direction:column;animation:fadeUp .4s ease both;transition:transform .2s ease,border-color .2s ease,box-shadow .25s ease}
-.card:hover{transform:translateY(-3px);border-color:rgba(62,168,255,.55);box-shadow:0 14px 36px rgba(0,0,0,.5)}
-.card .hov{max-height:0;opacity:0;overflow:hidden;transition:max-height .4s ease,opacity .25s ease,margin .3s ease;margin-top:0}
-.card:hover .hov{max-height:300px;opacity:1;margin-top:14px}
+.card:hover{border-color:rgba(62,168,255,.55);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#cardPop{position:fixed;z-index:60;background:#1a2030;border:1px solid rgba(62,168,255,.4);border-radius:12px;padding:14px 18px;box-shadow:0 14px 36px rgba(0,0,0,.55);pointer-events:none;opacity:0;transition:opacity .15s ease;max-width:440px}
+#cardPop.show{opacity:1}
 .chip{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
 .tag{font-size:10.5px;color:#7f9bc4;background:rgba(62,168,255,.08);border:1px solid rgba(62,168,255,.18);padding:2px 9px;border-radius:20px;font-family:'JetBrains Mono',monospace}
 .clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -230,21 +230,66 @@ function renderSeeds() {
       <h2 style="margin:10px 0 0;font-size:15.5px;line-height:1.55;font-weight:700;color:#eef1f7">${esc(s.title)}</h2>
       <div style="margin-top:8px;font-size:11px;color:#6b7488">${esc(s.project)}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-      <button class="mkdraft" data-file="${esc(s.file)}" style="margin-top:10px;border:1px solid rgba(62,168,255,.35);background:rgba(62,168,255,.1);color:#7cc0ff;border-radius:8px;padding:5px 12px;font-size:11px;cursor:pointer">📝 ドラフト作成</button>
-      <div class="hov"><div style="border-top:1px dashed #2a3143;padding-top:13px">
-        <div class="clamp3" style="font-size:12.5px;line-height:1.75;color:#b9c2d4">${esc(s.summary)}</div>
-        <div style="margin-top:12px;display:grid;gap:6px">
-          <div style="display:flex;gap:8px;align-items:flex-start"><span class="ba" style="color:#e2a336;background:rgba(226,163,54,.12)">BEFORE</span><span class="clamp2" style="font-size:11.5px;line-height:1.6;color:#8d97ac">${esc(s.before || '（記載なし）')}</span></div>
-          <div style="display:flex;gap:8px;align-items:flex-start"><span class="ba" style="color:#4ecf8d;background:rgba(78,207,141,.12)">腹落ち</span><span class="clamp2" style="font-size:11.5px;line-height:1.6;color:#8d97ac">${esc(s.after || '（記載なし）')}</span></div>
-        </div>
-        <div style="margin-top:12px;font-size:10.5px;color:#3ea8ff;font-weight:700">クリックで詳細 →</div>
-      </div></div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <button class="mkdraft" data-file="${esc(s.file)}" style="border:1px solid rgba(62,168,255,.35);background:rgba(62,168,255,.1);color:#7cc0ff;border-radius:8px;padding:5px 12px;font-size:11px;cursor:pointer">📝 ドラフト作成</button>
+        <button class="delseed" data-file="${esc(s.file)}" title="削除（.trashへ移動）" style="margin-left:auto;border:1px solid rgba(235,87,87,.3);background:rgba(235,87,87,.08);color:#e88;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer">🗑</button>
+      </div>
     </div>`).join('');
-  document.querySelectorAll('.card').forEach(el => el.onclick = () => openModal(el.dataset.file));
+  document.querySelectorAll('.card').forEach(el => {
+    el.onclick = () => openModal(el.dataset.file);
+    el.onmouseenter = () => showPop(el);
+    el.onmouseleave = hidePop;
+  });
   document.querySelectorAll('.mkdraft').forEach(b => b.onclick = e => { e.stopPropagation(); draftArticle(b.dataset.file); });
+  document.querySelectorAll('.delseed').forEach(b => b.onclick = e => { e.stopPropagation(); deleteSeed(b.dataset.file); });
 }
 
+async function deleteSeed(file) {
+  if (!confirm(`「${file}」を削除しますか？\n（完全削除ではなく、データフォルダ内の .trash に移動します）`)) return;
+  try {
+    const r = await fetch('/api/delete', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind: 'seed', file })
+    }).then(r => r.json());
+    if (r.ok) {
+      toast('🗑 .trash に移動しました', true);
+      closeModal();
+      await load();
+    } else {
+      toast('❌ 削除失敗: ' + (r.error || ''), false);
+    }
+  } catch (e) {
+    toast('❌ 通信エラー: ' + e, false);
+  }
+}
+
+// --- hover popup (card stays fixed size; light preview only) ----------------
+const cardPop = document.createElement('div');
+cardPop.id = 'cardPop';
+document.body.appendChild(cardPop);
+
+function showPop(el) {
+  const s = seeds.find(x => x.file === el.dataset.file);
+  if (!s) return;
+  cardPop.innerHTML = `
+    <div class="clamp3" style="font-size:12.5px;line-height:1.75;color:#b9c2d4">${esc(s.summary || '（要点の記載なし）')}</div>
+    <div style="margin-top:12px;display:grid;gap:6px">
+      <div style="display:flex;gap:8px;align-items:flex-start"><span class="ba" style="color:#e2a336;background:rgba(226,163,54,.12)">BEFORE</span><span class="clamp2" style="font-size:11.5px;line-height:1.6;color:#8d97ac">${esc(s.before || '（記載なし）')}</span></div>
+      <div style="display:flex;gap:8px;align-items:flex-start"><span class="ba" style="color:#4ecf8d;background:rgba(78,207,141,.12)">腹落ち</span><span class="clamp2" style="font-size:11.5px;line-height:1.6;color:#8d97ac">${esc(s.after || '（記載なし）')}</span></div>
+    </div>
+    <div style="margin-top:12px;font-size:10.5px;color:#3ea8ff;font-weight:700">クリックで詳細 →</div>`;
+  const r = el.getBoundingClientRect();
+  cardPop.style.width = Math.min(r.width, 440) + 'px';
+  cardPop.style.left = Math.max(8, Math.min(r.left, innerWidth - Math.min(r.width, 440) - 16)) + 'px';
+  cardPop.classList.add('show');
+  const h = cardPop.offsetHeight;
+  // Below the card if it fits, otherwise above
+  cardPop.style.top = (r.bottom + 8 + h <= innerHeight ? r.bottom + 8 : Math.max(8, r.top - h - 8)) + 'px';
+}
+const hidePop = () => cardPop.classList.remove('show');
+
 function openModal(file) {
+  hidePop();
   const s = seeds.find(x => x.file === file);
   if (!s) return;
   const S = s.sections;
@@ -256,6 +301,7 @@ function openModal(file) {
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span class="mono" style="font-size:11px;color:#616b82">${esc(s.date)}</span>${chipsFor(s)}
           <button id="mDraft" style="margin-left:auto;border:1px solid rgba(62,168,255,.35);background:rgba(62,168,255,.12);color:#7cc0ff;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer">📝 このタネからドラフト作成</button>
+          <button id="mDelete" title="削除（.trashへ移動）" style="border:1px solid rgba(235,87,87,.3);background:rgba(235,87,87,.08);color:#e88;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">🗑</button>
           <button id="mClose" style="border:none;background:#1c212d;color:#8d97ac;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px">✕</button>
         </div>
         <h2 style="margin:14px 0 0;font-size:21px;line-height:1.6;font-weight:700;color:#f0f3f9">${esc(s.title)}</h2>
@@ -288,6 +334,7 @@ function openModal(file) {
   $('modalWrap').style.display = 'flex';
   $('mClose').onclick = closeModal;
   $('mDraft').onclick = () => draftArticle(s.file);
+  $('mDelete').onclick = () => deleteSeed(s.file);
   document.querySelectorAll('.rel').forEach(b => b.onclick = e => {
     e.stopPropagation();
     const t = seeds.find(x => x.file.indexOf(b.dataset.r) === 0);
@@ -387,14 +434,22 @@ async function draftArticle(file) {
   if (generating) { toast('ドラフト生成が実行中です。完了を待ってください。', false); return; }
   if (!confirm(`「${file}」からドラフトを作成しますか？\n（claude CLI の /draft-article を実行します。数分かかることがあります）`)) return;
   generating = true;
-  toast('🤖 ドラフト生成中… 数分かかることがあります', null, true);
+  const startT = Date.now();
+  document.title = '⏳ ドラフト生成中… — Zenn Seed Studio';
+  const fmtElapsed = () => {
+    const s = Math.floor((Date.now() - startT) / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+  toast('🤖 ドラフト生成中… 0:00 経過（数分かかることがあります）', null, true);
+  const tick = setInterval(() => toast(`🤖 ドラフト生成中… ${fmtElapsed()} 経過（数分かかることがあります）`, null, true), 1000);
   try {
     const r = await fetch('/api/draft-article', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ file })
     }).then(r => r.json());
+    clearInterval(tick);
     if (r.ok) {
-      toast('✅ ドラフトを作成しました', true);
+      toast(`✅ ドラフトを作成しました（${fmtElapsed()}）`, true);
       closeModal();
       await load();
       setTab('drafts');
@@ -404,7 +459,11 @@ async function draftArticle(file) {
     }
   } catch (e) {
     toast('❌ 通信エラー: ' + e, false);
-  } finally { generating = false; }
+  } finally {
+    clearInterval(tick);
+    generating = false;
+    document.title = 'Zenn Seed Studio';
+  }
 }
 
 async function saveDraft() {
@@ -453,6 +512,7 @@ function setTab(t) {
   $('tabSeeds').classList.toggle('on', t === 'seeds');
   $('tabDrafts').classList.toggle('on', t === 'drafts');
 }
+$('viewSeeds').addEventListener('scroll', () => hidePop());
 $('tabSeeds').onclick = () => setTab('seeds');
 $('tabDrafts').onclick = () => setTab('drafts');
 $('sortSel').onchange = () => { seedPage = 0; renderSeeds(); };

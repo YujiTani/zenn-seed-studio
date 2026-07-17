@@ -129,6 +129,27 @@ async function findClaude(): Promise<string> {
   return "claude"; // hope it's on PATH
 }
 
+// macOS-only: fire-and-forget notification & sound so the user can tell
+// generation is running/finished even when the app is in the background.
+function notifyMac(title: string, msg: string) {
+  if (Deno.build.os !== "darwin") return;
+  const q = (s: string) => s.replaceAll("\\", "").replaceAll('"', "'");
+  new Deno.Command("osascript", {
+    args: ["-e", `display notification "${q(msg)}" with title "${q(title)}"`],
+    stdout: "null",
+    stderr: "null",
+  }).output().catch(() => {});
+}
+
+function playSound(ok: boolean) {
+  if (Deno.build.os !== "darwin") return;
+  new Deno.Command("afplay", {
+    args: [ok ? "/System/Library/Sounds/Glass.aiff" : "/System/Library/Sounds/Basso.aiff"],
+    stdout: "null",
+    stderr: "null",
+  }).output().catch(() => {});
+}
+
 let draftRunning = false;
 
 async function runDraftArticle(seedRelPath: string) {
@@ -142,6 +163,7 @@ async function runDraftArticle(seedRelPath: string) {
     return { status: 409, body: { ok: false, error: "別のドラフト生成が実行中です。完了を待ってください。" } };
   }
   draftRunning = true;
+  notifyMac("Zenn Seed Studio", `ドラフト生成を開始: ${seedRelPath}`);
   try {
     const bin = await findClaude();
     const cmd = new Deno.Command(bin, {
@@ -153,6 +175,11 @@ async function runDraftArticle(seedRelPath: string) {
     });
     const out = await cmd.output();
     const dec = new TextDecoder();
+    notifyMac(
+      "Zenn Seed Studio",
+      out.success ? `✅ ドラフト生成が完了: ${seedRelPath}` : `❌ ドラフト生成に失敗: ${seedRelPath}`,
+    );
+    playSound(out.success);
     return {
       status: 200,
       body: {
@@ -164,6 +191,8 @@ async function runDraftArticle(seedRelPath: string) {
     };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
+    notifyMac("Zenn Seed Studio", "❌ claude CLI の起動に失敗しました");
+    playSound(false);
     return {
       status: 500,
       body: {
@@ -238,6 +267,29 @@ async function handler(req: Request): Promise<Response> {
     await Deno.mkdir(dirname(target), { recursive: true });
     await Deno.writeTextFile(target, body.content);
     return json({ ok: true, savedAt: new Date().toISOString() });
+  }
+
+  // Delete = move into VAULT/.trash (recoverable; hidden dirs are excluded from scans)
+  if (url.pathname === "/api/delete" && req.method === "POST") {
+    const body = await req.json().catch(() => null);
+    const file = safeName(body?.file);
+    const kind = body?.kind === "seed" ? SEEDS_DIR : body?.kind === "draft" ? DRAFTS_DIR : null;
+    if (!file || !kind) return json({ ok: false, error: "bad request" }, 400);
+    const src = join(kind, file);
+    try {
+      const trashDir = join(VAULT, ".trash");
+      await Deno.mkdir(trashDir, { recursive: true });
+      const base = file.replaceAll("/", "__");
+      let dest = join(trashDir, base);
+      try {
+        await Deno.stat(dest);
+        dest = join(trashDir, `${Date.now()}-${base}`); // avoid overwrite
+      } catch { /* dest is free */ }
+      await Deno.rename(src, dest);
+      return json({ ok: true, trashedTo: dest });
+    } catch (e) {
+      return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500);
+    }
   }
 
   if (url.pathname === "/api/draft-article" && req.method === "POST") {
